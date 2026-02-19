@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CBSE English Pro-Grader 2026</title>
+    <style>
+        :root { --primary: #2563eb; --success: #059669; --bg: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: #1e293b; padding: 40px; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 40px; border-radius: 20px; shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 30px; }
+        .score-pill { background: var(--primary); color: white; padding: 8px 16px; border-radius: 99px; font-weight: bold; }
+        h2 { margin: 0; color: #0f172a; }
+        .q-box { background: #f1f5f9; padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid var(--primary); }
+        textarea { width: 100%; height: 150px; border: 2px solid #cbd5e1; border-radius: 12px; padding: 15px; font-size: 16px; box-sizing: border-box; resize: vertical; }
+        .btn-group { margin-top: 20px; display: flex; gap: 10px; }
+        .btn { padding: 12px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-submit { background: var(--primary); color: white; }
+        .btn-next { background: #64748b; color: white; display: none; }
+        .feedback { margin-top: 30px; display: none; padding: 25px; border-radius: 12px; line-height: 1.6; }
+        .result-pass { background: #ecfdf5; border: 1px solid #10b981; }
+        .criteria { font-size: 14px; color: #64748b; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>CBSE Board Simulator</h2>
+        <div class="score-pill">Total Marks: <span id="totalScore">0</span></div>
+    </div>
+    
+    <div id="quiz-ui">
+        <div class="q-box">
+            <span style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #64748b;">Current Question</span>
+            <h3 id="questionDisplay">Loading...</h3>
+        </div>
+        <textarea id="userInput" placeholder="Draft your answer here (Aim for 40-50 words for short, 100+ for long)..."></textarea>
+        
+        <div class="btn-group">
+            <button class="btn btn-submit" onclick="evaluateAnswer()">Check Accuracy</button>
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">Next Question ➔</button>
+        </div>
+    </div>
+
+    <div id="feedbackBox" class="feedback"></div>
+</div>
+
+<script>
+    const db = [
+        {
+            q: "What were Lencho's feelings when the hail stopped?",
+            key: ["soul", "sadness", "sorrow", "total loss", "corn", "destroyed"],
+            ideal: "Lencho's soul was filled with sadness. He realized the hail had left nothing and they would have no corn that year. He was worried about his family's survival."
+        },
+        {
+            q: "How does Mandela define courage?",
+            key: ["not the absence of fear", "triumph", "conquer", "brave man", "fearless"],
+            ideal: "According to Mandela, courage is not the absence of fear, but the triumph over it. The brave man is not he who does not feel afraid, but he who conquers that fear."
+        },
+        {
+            q: "Why did the seagull's father and mother threaten and cajole him to fly?",
+            key: ["starve", "ledge", "fly", "afraid", "independent"],
+            ideal: "They wanted him to be independent. They threatened to let him starve on his ledge unless he flew away, using 'tough love' to overcome his fear."
+        },
+        {
+            q: "Explain 'Paper has more patience than people'.",
+            key: ["confide", "listen", "judgment", "true friend", "diary"],
+            ideal: "Anne Frank felt that a diary doesn't get bored or judgmental. Unlike humans, paper silently 'listens' to everything without reacting or losing interest."
+        },
+        {
+            q: "Describe the 'Double Obligations' mentioned by Mandela.",
+            key: ["family", "people", "community", "country", "duty"],
+            ideal: "Mandela states every man has two obligations: first to his family (parents, wife, children) and second to his people, community, and country."
+        },
+        {
+            q: "Why did Griffin set fire to the landlord's house?",
+            key: ["revenge", "eject", "lawless", "scientist"],
+            ideal: "The landlord disliked him and tried to eject him. In revenge, Griffin set fire to the house and became a homeless wanderer to escape."
+        },
+        {
+            q: "What was the 'triumph of surgery' in Mrs. Pumphrey's eyes?",
+            key: ["recovered", "hard-muscled", "surgery", "diet", "transformed"],
+            ideal: "She thought Tricki survived a major medical surgery, but in reality, he recovered simply through a strict diet and physical exercise at the clinic."
+        }
+    ];
+
+    let current = {};
+    let total = 0;
+
+    function nextQuestion() {
+        current = db[Math.floor(Math.random() * db.length)];
+        document.getElementById('questionDisplay').innerText = current.q;
+        document.getElementById('userInput').value = "";
+        document.getElementById('feedbackBox').style.display = "none";
+        document.getElementById('nextBtn').style.display = "none";
+    }
+
+    function evaluateAnswer() {
+        let input = document.getElementById('userInput').value.toLowerCase();
+        if(input.length < 10) { alert("Please write a proper answer!"); return; }
+
+        let marks = 0;
+        let found = [];
+
+        current.key.forEach(k => {
+            if(input.includes(k)) {
+                marks += 1;
+                found.push(k);
+            }
+        });
+
+        // Accuracy Calculation
+        let score = Math.min(marks, 5);
+        total += score;
+        document.getElementById('totalScore').innerText = total;
+
+        let box = document.getElementById('feedbackBox');
+        box.className = "feedback result-pass";
+        box.style.display = "block";
+        
+        let feedbackColor = score >= 3 ? "#059669" : "#dc2626";
+        
+        box.innerHTML = `
+            <strong style="color:${feedbackColor}">Board Evaluation: ${score}/5 Marks</strong><br>
+            <p><b>Keywords detected:</b> ${found.length > 0 ? found.join(", ") : "None"}</p>
+            <hr>
+            <p><b>Ideal Board Answer:</b><br>${current.ideal}</p>
+            <div class="criteria">Tip: CBSE looks for specific 'value points'. Ensure you use technical words from the chapter.</div>
+        `;
+        document.getElementById('nextBtn').style.display = "inline-block";
+    }
+
+    nextQuestion();
+</script>
+
+</body>
+</html>
